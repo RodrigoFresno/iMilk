@@ -35,6 +35,14 @@
     background: #5a2c14 url(assets/cowhide-cup.jpg) center bottom / cover no-repeat;
     width: min(100vw, calc(100dvh * 320 / 480), 560px);
   }
+  /* Full-glass (correcao provada no iBeer publicado): com status bar
+     translucida, o iPhone standalone entrega a pagina mais curta que a
+     tela fisica na altura da status bar, e o pedaco que falta vira faixa
+     preta embaixo. Em standalone portrait o palco usa a altura FISICA
+     (window.screen, via --app-h/--app-w): a pele continua ate o fundo de
+     verdade, sem faixa embaixo e sem recriar barra em cima. */
+  html.full-glass, html.full-glass body { height: var(--app-h, 100dvh); min-height: var(--app-h, 100dvh); }
+  html.full-glass #stage { height: var(--app-h, 100dvh); min-height: var(--app-h, 100dvh); width: min(var(--app-w, 100vw), 560px); }
   #content { position: absolute; left: 50%; top: 50%; width: 320px; height: 693px; transform-origin: center center; }
   .view { position: absolute; inset: 0; display: none; background: transparent; overflow: hidden; }
   .view.on { display: block; }
@@ -280,7 +288,21 @@
   var ctx = canvas.getContext("2d");
   var W = 320, H = 693; /* altura de design: 390x844 -> 320x693 */
   var baseScale = 1;
+  function sizeGlass() {
+    var standalone = navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var embedded = false;
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+    var sw = Math.min(window.screen.width || 0, window.screen.height || 0);
+    var sh = Math.max(window.screen.width || 0, window.screen.height || 0);
+    if (standalone && !embedded && sw > 0 && sw <= 520 && sh > sw) {
+      document.documentElement.style.setProperty("--app-w", sw + "px");
+      document.documentElement.style.setProperty("--app-h", sh + "px");
+      document.documentElement.classList.add("full-glass");
+    }
+  }
   function layout() {
+    sizeGlass();
     var r = stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
     H = Math.max(480, Math.min(880, 320 * r.height / r.width));

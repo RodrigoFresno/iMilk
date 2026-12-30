@@ -1,5 +1,5 @@
 // iMilk service worker: cache da previa, bypass de .mp3 (licao iPhone)
-var CACHE = "imilk-v2";
+var CACHE = "imilk-v3";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) { e.waitUntil(clients.claim()); });
 self.addEventListener("fetch", function (e) {
